@@ -225,7 +225,8 @@ function purgeWith (purgeUrl) {
     return window
       .fetch(url, {
         method: 'POST',
-        credentials: 'include'
+        credentials: 'include',
+        headers: { 'X-Offen-Purge': '1' }
       })
       .then(handleFetchResponse)
   }
