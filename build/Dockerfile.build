@@ -71,7 +71,7 @@ FROM ruby:2.7-alpine AS server_licenses
 COPY --from=golang:1.22-alpine /usr/local/go/ /usr/local/go/
 ENV PATH="/usr/local/go/bin:${PATH}"
 
-RUN gem install license_finder
+RUN gem install license_finder -v '7.2.1'
 
 WORKDIR /code/server
 COPY ./server /code/server
