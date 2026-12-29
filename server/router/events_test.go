@@ -33,6 +33,7 @@ func TestRouter_purgeEvents(t *testing.T) {
 		name           string
 		db             persistence.Service
 		expectedStatus int
+		sendHeader     bool
 	}{
 		{
 			"not ok",
@@ -40,11 +41,19 @@ func TestRouter_purgeEvents(t *testing.T) {
 				err: errors.New("did not work"),
 			},
 			http.StatusInternalServerError,
+			true,
 		},
 		{
 			"ok",
 			&mockPurgeEventsService{},
 			http.StatusNoContent,
+			true,
+		},
+		{
+			"cross-site form without custom header",
+			&mockPurgeEventsService{},
+			http.StatusForbidden,
+			false,
 		},
 	}
 
@@ -61,6 +70,9 @@ func TestRouter_purgeEvents(t *testing.T) {
 
 			w := httptest.NewRecorder()
 			r := httptest.NewRequest(http.MethodPost, "/", nil)
+			if test.sendHeader {
+				r.Header.Set("X-Offen-Purge", "1")
+			}
 
 			m.ServeHTTP(w, r)
 

@@ -99,6 +99,10 @@ func (rt *router) getEvents(c *gin.Context) {
 }
 
 func (rt *router) purgeEvents(c *gin.Context) {
+	if c.GetHeader("X-Offen-Purge") != "1" {
+		newJSONError(errors.New("router: purge requires the Vault request header"), http.StatusForbidden).Pipe(c)
+		return
+	}
 	userID := c.GetString(contextKeyCookie)
 	if l := <-rt.getLimiter().LinearThrottle(time.Second, fmt.Sprintf("purgeEvents-%s", userID)); l.Error != nil {
 		newJSONError(
