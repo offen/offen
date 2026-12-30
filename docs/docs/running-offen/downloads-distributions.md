@@ -102,6 +102,60 @@ curl https://keybase.io/hioffen/pgp_keys.asc | gpg --import
 dpkg-sig --verify offen.deb
 ```
 
+## Running the binary on RHEL-compatible systems
+
+There is no RPM package, but the Linux binary can be run directly on RHEL,
+Fedora, Rocky Linux, AlmaLinux and similar distributions. Download and unpack
+the release tarball, then install the binary:
+
+```
+curl -sSL https://get.offen.dev -o offen.tar.gz
+tar -xzf offen.tar.gz
+sudo install -m 0755 offen-linux-amd64 /usr/local/bin/offen
+```
+
+Use `offen-linux-arm64` on arm64 systems. Create the service user and the
+directories Offen writes to:
+
+```
+sudo useradd --system --no-create-home --shell /sbin/nologin offen
+sudo install -d -o offen -g offen /etc/offen /var/opt/offen /var/www/.cache
+```
+
+Create `/etc/offen/offen.env` with your configuration (see the
+[Ubuntu tutorial](/running-offen/tutorials/configuring-deploying-offen-ubuntu/)
+for the available values), then add a systemd unit at
+`/etc/systemd/system/offen.service`:
+
+```
+[Unit]
+Description=Offen Fair Web Analytics
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=offen
+Group=offen
+EnvironmentFile=/etc/offen/offen.env
+ExecStart=/usr/local/bin/offen
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start the service:
+
+```
+sudo systemctl daemon-reload
+sudo systemctl enable --now offen
+sudo journalctl -u offen -f
+```
+
+On systems with SELinux enforcing, restore the default file context for the
+installed binary (`sudo restorecon -v /usr/local/bin/offen`) if it was copied
+from a home directory. No Docker or third-party service is required.
+
 ## Pulling the Docker image
 
 Docker images are available as `offen/offen` on [Docker Hub][docker-hub]. Tagged releases are available under the respective tag (e.g. `offen/offen:v0.1.0`). The `development` channel is available as an image tag as well. As per Docker convention `latest` maps to the latest tagged release.
