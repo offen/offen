@@ -58,6 +58,31 @@ __This bug does not bring security implications of any kind.__ Your passwords ar
 
 [login-issue]: https://github.com/offen/offen/issues/506
 
+## Serving Offen Fair Web Analytics from a subpath is not supported
+
+GitHub issue [769][subpath-issue]
+
+### Cause of the issue
+{: .no_toc }
+
+Offen Fair Web Analytics is designed to be served from its own origin so that the
+script and the vault share first-party cookies and are protected by the
+same-origin policy. Rewriting the application to a path such as
+~\`https://example.com/offen/\`~ would expose usage data to other scripts on the
+same origin and is therefore not supported. The public URL cannot be changed to
+a subpath.
+
+### Workaround
+{: .no_toc }
+
+Use a dedicated subdomain, for example \`https://offen.example.com/\`, even if the
+site you are measuring is itself served from a path or another host. If your DNS
+or hosting policy only allows a single subdomain, that subdomain can still host
+the Offen Fair Web Analytics instance directly. See
+[Setting up and using subdomains](../setting-up-using-subdomains/) for details.
+
+[subpath-issue]: https://github.com/offen/offen/issues/769
+
 ## Offen Fair Web Analytics does not work when running behind a Cloudflare proxy
 
 GitHub issue [564][cloudflare-issue]
