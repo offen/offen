@@ -58,6 +58,40 @@ __This bug does not bring security implications of any kind.__ Your passwords ar
 
 [login-issue]: https://github.com/offen/offen/issues/506
 
+## Offen script blocked by uBlock filter
+
+GitHub issue [751][script-blocked-issue]
+
+### Cause of the issue
+{: .no_toc }
+
+Some filter lists block any script served from the path `/script.js` on common
+top-level domains. When the Offen Fair Web Analytics script is blocked, visitors
+are not shown the consent banner and no usage data is collected.
+
+### Workaround
+{: .no_toc }
+
+Serve the script under a different path with your reverse proxy and update the
+embedding snippet to use that path. For example, with Nginx:
+
+```
+location /analytics.js {
+    proxy_pass http://offen/script.js;
+}
+
+location /script.js {
+    internal;
+}
+```
+
+Then replace `/script.js` with `/analytics.js` in the script tag on the site you
+are measuring. A configurable script location is not built into Offen Fair Web
+Analytics yet; this proxy rewrite keeps the internal route working while exposing
+an unblocked URL.
+
+[script-blocked-issue]: https://github.com/offen/offen/issues/751
+
 ## Offen Fair Web Analytics does not work when running behind a Cloudflare proxy
 
 GitHub issue [564][cloudflare-issue]
